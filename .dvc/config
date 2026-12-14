@@ -2,5 +2,6 @@
     remote = my_storage
 ['remote "my_storage"']
     url = s3://mle-20261127-b8d5bda2b2f7
-    endpointurl = https://hb.ru-msk.vkcloud-storage.ru
+    endpointurl = https://storage.yandexcloud.net
     version_aware = true
+    region = ru-central1
