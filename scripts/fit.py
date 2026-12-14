@@ -3,9 +3,8 @@
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-from category_encoders import CatBoostEncoder
+from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
-from catboost import CatBoostClassifier
 import yaml
 import os
 import joblib
@@ -24,23 +23,18 @@ def fit_model():
     X = data.drop(columns=[params['index_col']], errors='ignore')
 
     # 2.3 — подготовка признаков
-    cat_features = X.select_dtypes(include=['object', 'string'])
-    is_binary = cat_features.nunique() == 2
-
-    binary_cols = cat_features.columns[is_binary].tolist()
-    other_cat_cols = cat_features.columns[~is_binary].tolist()
+    cat_cols = X.select_dtypes(
+        include=['object', 'string', 'category', 'bool']
+    ).columns.tolist()
     num_cols = X.select_dtypes(include=['float']).columns.tolist()
 
     # Создание предобработчика
     preprocessor = ColumnTransformer(
         [
-            ('binary', OneHotEncoder(
-                drop=params['one_hot_drop']
-            ), binary_cols),
-
-            ('cat', CatBoostEncoder(
-                return_df=False
-            ), other_cat_cols),
+            ('cat', OneHotEncoder(
+                drop=params['one_hot_drop'],
+                handle_unknown=params['one_hot_handle_unknown']
+            ), cat_cols),
 
             ('num', StandardScaler(), num_cols)
         ],
@@ -49,8 +43,9 @@ def fit_model():
     )
 
     # Создание модели
-    model = CatBoostClassifier(
-        auto_class_weights=params['auto_class_weights']
+    model = LogisticRegression(
+        C=params['C'],
+        penalty=params['penalty']
     )
 
     # Создание пайплайна

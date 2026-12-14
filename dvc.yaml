@@ -17,7 +17,9 @@ stages:
       - index_col
       - target_col
       - one_hot_drop
-      - auto_class_weights
+      - one_hot_handle_unknown
+      - C
+      - penalty
     outs:
       - models/fitted_model.pkl
   evaluate_model:
